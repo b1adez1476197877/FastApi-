@@ -1,0 +1,45 @@
+from fastapi import FastAPI
+import uvicorn
+from routers import news,users
+from fastapi.middleware.cors import CORSMiddleware
+app = FastAPI()
+from utils.exception_handler import register_exception_handlers
+
+register_exception_handlers(app)
+
+# 注册 CORS 中间件
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+
+
+
+
+
+@app.get("/")
+async def root():
+    return {"msg":"hello world"}
+
+#挂载路由
+app.include_router(news.router)
+app.include_router(users.router)
+
+
+
+
+
+
+
+
+
+
+
+#启动服务
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
