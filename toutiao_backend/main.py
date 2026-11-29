@@ -4,6 +4,8 @@ from routers import news,users
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 from utils.exception_handler import register_exception_handlers
+from routers import favorite
+
 
 register_exception_handlers(app)
 
@@ -29,6 +31,7 @@ async def root():
 #挂载路由
 app.include_router(news.router)
 app.include_router(users.router)
+app.include_router(favorite.router)
 
 
 
