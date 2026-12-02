@@ -61,3 +61,14 @@ async def get_favorite_list(
         has_more=hasMore
     )
     return success(message="获取收藏列表成功",data=data)
+
+#清空收藏列表
+@router.delete("/clear")
+async def clear_favorite_list(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_database)
+    ):
+    count = await favorite.clear_favorite_list(db, user.id)
+    return success(message=f"清空{count}成功",data=None)
+
+    

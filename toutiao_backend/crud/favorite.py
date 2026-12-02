@@ -68,3 +68,16 @@ async def get_favorite_list(
     result = await db.execute(query)
     rows = result.all()
     return rows, total
+
+#情况收藏列表
+async def clear_favorite_list(
+    db: AsyncSession,
+    user_id: int
+    ) -> None:
+    """
+    清空用户收藏列表
+    """
+    query = delete(Favorite).where(Favorite.user_id == user_id)
+    result = await db.execute(query)
+    await db.commit()
+    return result.rowcount or 0

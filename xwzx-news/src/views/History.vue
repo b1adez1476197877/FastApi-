@@ -11,7 +11,7 @@
     />
     
     <div class="history-list" v-if="historyStore.getHistory.length">
-      <div class="history-item" v-for="item in historyStore.getHistory" :key="item.id">
+      <div class="history-item" v-for="item in historyStore.getHistory" :key="item.historyId ?? item.id">
         <van-cell @click="goToNewsDetail(item.id)" :border="false">
           <template #title>
             <div class="news-item">
@@ -34,7 +34,7 @@
           type="danger" 
           size="mini" 
           icon="cross"
-          @click="confirmDelete(item.id)"
+          @click="confirmDelete(item)"
         ></van-button>
       </div>
     </div>
@@ -63,9 +63,9 @@ const goToNewsDetail = (id) => {
 };
 
 // 删除单条历史记录
-const removeHistory = async (id) => {
+const removeHistory = async (item) => {
   try {
-    const result = await historyStore.removeHistoryApi(id);
+    const result = await historyStore.removeHistoryApi(item);
     console.log('删除单条历史记录结果:', result);
     
     // 如果API请求失败且不是本地操作，则显示错误提示
@@ -78,19 +78,19 @@ const removeHistory = async (id) => {
   } catch (error) {
     console.error('删除历史记录失败:', error);
     // 出错时仍然尝试本地删除
-    // historyStore.removeHistory(id);
+    // historyStore.removeHistory(item.historyId ?? item.id);
   }
 };
 
 // 确认删除
-const confirmDelete = (id) => {
+const confirmDelete = (item) => {
   showDialog({
     title: '提示',
     message: '确定要删除这条浏览记录吗？',
     showCancelButton: true,
   }).then((action) => {
     if (action === 'confirm') {
-      removeHistory(id);
+      removeHistory(item);
     }
   });
 };
