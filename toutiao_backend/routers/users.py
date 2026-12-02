@@ -60,9 +60,21 @@ async def login(user_data: UserRequest,db: AsyncSession = Depends(get_database))
     #返回登录成功响应
     response_data = UserAuthResponse(
         token=token,
+
         user_info=UserInfoResponse.model_validate(existing_user)
     )
+    """
+        UserAuthResponse是pydantic模型类,实例化对象为response_data,这个response_data是可以直接传到success函数的data参数中因为是pydantic模型类
+        实例化一个pydantic类有两种方式,一种是直接实例化,一种是通过model_validate方法从ORM对象中实例化
+        上面的       user_info=UserInfoResponse.model_validate(existing_user)  就是通过model_validate方法从ORM对象中实例化UserInfoResponse模型类
+        所以对于response_data是通过直接传参的方式实例化UserAuthResponse模型类
+        所以对于user_info是通过model_validate方法从ORM对象中实例化UserInfoResponse模型类
+        但是想通过model_validate来从ORM对象实例化pydantic模型类,需要在模型类中添加model_config = ConfigDict(from_attributes=True)配置
+    """
     return success(message="登录成功",data=response_data)
+    """
+        综上,这里的做法连起来就是:传orm对象实例化UserInfoResponse->直接传参实例化UserAuthResponse->传UserAuthResponse对象给自定义成功响应success(在success里可以直接把pydantic解析为json返回给前端)
+    """
 
 @router.get("/info")
 async def get_user_info(current_user: UserInfoResponse = Depends(get_current_user)):

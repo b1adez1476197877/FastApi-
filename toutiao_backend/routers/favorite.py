@@ -9,7 +9,7 @@ from models.users import User
 from utils.response import success
 from crud import favorite
 
-from schemas.favorite import FavoriteAddRequest, FavoriteCheckResponse
+from schemas.favorite import FavoriteAddRequest, FavoriteCheckResponse, FavoriteListResponse
 router = APIRouter(prefix="/api/favorite", tags=["favorite"])
 
 @router.get("/check")
@@ -40,3 +40,24 @@ async def remove_favorite(
     if not result:
         raise HTTPException(status_code=404, detail="收藏记录不存在")
     return success(message="取消收藏成功",data=None)
+
+@router.get("/list")
+async def get_favorite_list(
+    page: int = Query(default=1,ge=1),
+    page_size: int = Query(default=10, ge=1,le=100, alias="pageSize"),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_database)
+    ):
+    rows, total = await favorite.get_favorite_list(db, user.id, page, page_size)
+    favorite_list = [{
+        **news.__dict__,
+        "favorite_time": favorite_time,
+        "favorite_id": favorite_id
+    } for news, favorite_time, favorite_id in rows ]
+    hasMore = total > page * page_size
+    data = FavoriteListResponse(
+        list=favorite_list,
+        total=total,
+        has_more=hasMore
+    )
+    return success(message="获取收藏列表成功",data=data)

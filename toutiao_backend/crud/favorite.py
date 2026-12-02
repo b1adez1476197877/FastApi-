@@ -1,10 +1,10 @@
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.favorite import Favorite
-
-
-
+from models.news import News
+#crud流程
+#sql语句 - 执行sql语句拿到result - 从result对象提取结果
 async def is_favorite(
     db: AsyncSession,
     user_id: int,
@@ -45,3 +45,26 @@ async def remove_favorite(
     result = await db.execute(query)
     await db.commit()
     return result.rowcount > 0
+
+#获取单用户的收藏列表
+async def get_favorite_list(
+    db: AsyncSession,
+    user_id: int,
+    page: int = 1,
+    page_size: int = 10
+    ) -> list[Favorite]:
+    #总量
+    count_total_query = select(func.count()).where(Favorite.user_id == user_id)
+    count_total_result = await db.execute(count_total_query)
+    total = count_total_result.scalar_one_or_none()
+
+    query = (select(News,Favorite.created_at.label("favorite_time"),Favorite.id.label("favorite_id"))
+    .join(Favorite, Favorite.news_id == News.id)
+    .where(Favorite.user_id == user_id)
+    .order_by(Favorite.created_at.desc())
+    .offset((page - 1) * page_size)
+    .limit(page_size)
+    )
+    result = await db.execute(query)
+    rows = result.all()
+    return rows, total

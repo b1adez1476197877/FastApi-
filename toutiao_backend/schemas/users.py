@@ -38,7 +38,10 @@ class UserInfoResponse(UserInfoBase):
 
 
 
+"""
+    
 
+"""
 #data 数据类型
 class UserAuthResponse(BaseModel):
     token: str
