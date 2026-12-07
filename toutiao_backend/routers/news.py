@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends,Query,HTTPException
 from config.db_conf import get_database
 from sqlalchemy.ext.asyncio import AsyncSession
-from crud import news
+from crud import news, news_cache
 
 
 #创建APIRouter实例
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/news", tags=["news"])
 
 @router.get("/categories")
 async def get_categories(skip: int = 0, limit: int = 100, db: AsyncSession = Depends(get_database)):#注入数据库会话作为依赖项给db
-    categories = await news.get_categories(db, skip, limit)#get_categories是CRUD层的方法,用于查询新闻分类列表，需要传入数据库会话，skip，limit
+    categories = await news_cache.get_categories(db, skip, limit)#get_categories是CRUD层的方法,用于查询新闻分类列表，需要传入数据库会话，skip，limit
     #
     return{
         "code":200,
