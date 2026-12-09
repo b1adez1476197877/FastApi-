@@ -38,9 +38,9 @@ async def get_news_list(
 
     #查询新闻列表
     offset = (page - 1) * page_size
-    news_list = await news.get_news_list(db, category_id, offset, page_size)
+    news_list = await news_cache.get_news_list(db, category_id, offset, page_size)
     #查询指定分类下的新闻总数
-    total = await news.get_news_count(db, category_id)
+    total = await news_cache.get_news_count(db, category_id)
 
     #判断是否有更多
     has_more = (offset + len(news_list)) < total
