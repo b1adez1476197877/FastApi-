@@ -10,9 +10,11 @@ from utils.response import success
 from utils.auth import get_current_user
 from models.users import User
 from crud.users import change_password
+from schemas.response import ApiResponse
+
 router = APIRouter(prefix="/api/user",tags=["user"])
 
-@router.post("/register")
+@router.post("/register", response_model=ApiResponse[UserAuthResponse])
 async def register(user_data: UserRequest,db: AsyncSession = Depends(get_database)):#用户信息 和 数据库会话依赖项
     #检查用户名是否存在
     existing_user = await get_user_by_username(db,user_data.username)
@@ -23,20 +25,6 @@ async def register(user_data: UserRequest,db: AsyncSession = Depends(get_databas
     #生成Token
     token = await create_token(db,new_user.id)
     #返回注册成功响应
-    """return{
-        "code": 200,
-        "message": "注册成功",
-        "data": {
-            "token": token,
-            "userInfo": {
-                "id": new_user.id,
-                "username": new_user.username,
-                "bio": new_user.bio,
-                "avatar": new_user.avatar
-                        }
-                }
-        }
-    """
     response_data = UserAuthResponse(
         token=token,
         user_info=UserInfoResponse.model_validate(new_user)
@@ -46,7 +34,7 @@ async def register(user_data: UserRequest,db: AsyncSession = Depends(get_databas
 
 
 
-@router.post("/login")
+@router.post("/login", response_model=ApiResponse[UserAuthResponse])
 async def login(user_data: UserRequest,db: AsyncSession = Depends(get_database)):
     #检查用户名是否存在
     existing_user = await get_user_by_username(db,user_data.username)
@@ -72,11 +60,8 @@ async def login(user_data: UserRequest,db: AsyncSession = Depends(get_database))
         但是想通过model_validate来从ORM对象实例化pydantic模型类,需要在模型类中添加model_config = ConfigDict(from_attributes=True)配置
     """
     return success(message="登录成功",data=response_data)
-    """
-        综上,这里的做法连起来就是:传orm对象实例化UserInfoResponse->直接传参实例化UserAuthResponse->传UserAuthResponse对象给自定义成功响应success(在success里可以直接把pydantic解析为json返回给前端)
-    """
 
-@router.get("/info")
+@router.get("/info", response_model=ApiResponse[UserInfoResponse])
 async def get_user_info(current_user: UserInfoResponse = Depends(get_current_user)):
     #返回当前用户信息
     response_data = UserInfoResponse.model_validate(current_user)
@@ -84,7 +69,7 @@ async def get_user_info(current_user: UserInfoResponse = Depends(get_current_use
 
 
 #更新用户信息：验证token - 更新(用户提交数据走crud更新) - 
-@router.put("/update")
+@router.put("/update", response_model=ApiResponse[UserInfoResponse])
 async def update_user_info(user_data: UserUpdateRequest,
     user: UserInfoResponse = Depends(get_current_user),
     db: AsyncSession = Depends(get_database)
@@ -94,7 +79,7 @@ async def update_user_info(user_data: UserUpdateRequest,
     return success(message="用户信息更新成功",data=UserInfoResponse.model_validate(user))
 
 #修改用户密码
-@router.put("/password")
+@router.put("/password", response_model=ApiResponse)
 async def update_password(password_data: UserPasswordUpdateRequest,
     user: User = Depends(get_current_user),#get_current_user先验证token再返回当前用户对象
     db: AsyncSession = Depends(get_database)

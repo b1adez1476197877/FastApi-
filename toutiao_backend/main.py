@@ -5,6 +5,8 @@ from config.settings import settings
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 from utils.exception_handler import register_exception_handlers
+from schemas.response import ApiResponse
+from utils.response import success
 from routers import favorite, history
 
 
@@ -25,9 +27,9 @@ app.add_middleware(
 
 
 
-@app.get("/")
+@app.get("/", response_model=ApiResponse)
 async def root():
-    return {"msg":"hello world"}
+    return success(message="hello world")
 
 #挂载路由
 app.include_router(news.router)

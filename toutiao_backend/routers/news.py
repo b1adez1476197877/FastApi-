@@ -3,6 +3,10 @@ from config.db_conf import get_database
 from sqlalchemy.ext.asyncio import AsyncSession
 from crud import news, news_cache
 
+from schemas.response import ApiResponse
+from schemas.news import CategoryItem, NewsListData, NewsDetailData
+from utils.response import success
+
 
 #创建APIRouter实例
 
@@ -17,17 +21,14 @@ router = APIRouter(prefix="/api/news", tags=["news"])
 
 
 
-@router.get("/categories")
+
+@router.get("/categories", response_model=ApiResponse[list[CategoryItem]])
 async def get_categories(skip: int = 0, limit: int = 100, db: AsyncSession = Depends(get_database)):#注入数据库会话作为依赖项给db
     categories = await news_cache.get_categories(db, skip, limit)#get_categories是CRUD层的方法,用于查询新闻分类列表，需要传入数据库会话，skip，limit
-    #
-    return{
-        "code":200,
-        "msg":"获取新闻分类成功",
-        "data":categories
-    }
+    # response_model 负责字段过滤与 camelCase 转换，这里只负责把数据交出去
+    return success(message="获取新闻分类成功", data=categories)
 
-@router.get("/list")
+@router.get("/list", response_model=ApiResponse[NewsListData])
 async def get_news_list(
     category_id: int = Query(alias="categoryId"), 
     page: int = Query(default=1, ge=1), 
@@ -45,17 +46,17 @@ async def get_news_list(
     #判断是否有更多
     has_more = (offset + len(news_list)) < total
 
-    return{
-        "code":200,
-        "msg":"获取新闻列表成功",
-        "data":{
-            "list":news_list,
-            "total":total,
-            "hasMore":has_more
+    # 列表数据由 NewsListData 统一裁剪：不返回 content（正文走 /detail）
+    return success(
+        message="获取新闻列表成功",
+        data={
+            "list": news_list,
+            "total": total,
+            "hasMore": has_more
         }
-    }
+    )
 
-@router.get("/detail")
+@router.get("/detail", response_model=ApiResponse[NewsDetailData])
 async def get_news_detail(
     news_id: int = Query(alias="id"),
     db: AsyncSession = Depends(get_database)
@@ -72,18 +73,17 @@ async def get_news_detail(
     #查询相关新闻
     related_news = await news.get_related_category_news(db, news_id, news_detail.category_id)
 
-    return{
-        "code": 200,
-        "message": "success",
-        "data": {
-        "id": news_detail.id,
-        "title": news_detail.title,
-        "content": news_detail.content,
-        "image": news_detail.image,
-        "author": news_detail.author, 
-        "publishTime": news_detail.publish_time,
-        "categoryId": news_detail.category_id,
-        "views": news_detail.views,
-        "relatedNews": related_news
-    }
-}
+    return success(
+        message="success",
+        data={
+            "id": news_detail.id,
+            "title": news_detail.title,
+            "content": news_detail.content,
+            "image": news_detail.image,
+            "author": news_detail.author,
+            "publishTime": news_detail.publish_time,
+            "categoryId": news_detail.category_id,
+            "views": news_detail.views,
+            "relatedNews": related_news
+        }
+    )

@@ -23,7 +23,7 @@ class HistoryAddResponse(BaseModel):
 
 
 class HistoryNewsItemResponse(NewsItemBase):
-    publish_time: Optional[datetime] = Field(None, alias="publishTime")
+    # publish_time 的 alias 已由 NewsItemBase 统一为 publishTime，这里不再重复声明
     view_time: datetime = Field(alias="viewTime")
     history_id: int = Field(alias="historyId")
 

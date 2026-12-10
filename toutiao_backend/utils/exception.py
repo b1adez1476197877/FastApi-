@@ -1,6 +1,8 @@
 import traceback
 
 from fastapi import HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette import status
@@ -12,16 +14,35 @@ from config.settings import settings
 
 
 async def http_exception_handler(request: Request, exc: HTTPException):
+    """处理 HTTPException（含路由未匹配时框架抛出的 404/405）。
+
+    detail 允许是任意 JSON 类型：字符串直接作为 message；
+    结构化内容放进 data，避免把 dict 塞进 message 字段破坏契约。
     """
-    处理 HTTPException 异常
-    """
-    # HTTPException 通常是业务逻辑主动抛出的，data 保持 None
+    detail = exc.detail
+    if isinstance(detail, str):
+        message, data = detail, None
+    else:
+        message, data = "请求失败", jsonable_encoder(detail)
+
     return JSONResponse(
         status_code=exc.status_code,
         content={
             "code": exc.status_code,
-            "message": exc.detail,
-            "data": None
+            "message": message,
+            "data": data
+        }
+    )
+
+
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """参数校验失败（422）：把框架默认的 {"detail": [...]} 统一成响应壳。"""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "code": 422,
+            "message": "参数校验失败",
+            "data": jsonable_encoder(exc.errors())
         }
     )
 

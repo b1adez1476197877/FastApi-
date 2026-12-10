@@ -5,11 +5,12 @@ from crud import history
 from utils.auth import get_current_user
 from models.users import User
 from utils.response import success
+from schemas.response import ApiResponse
 from schemas.history import HistoryAddRequest, HistoryAddResponse, HistoryListResponse
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 
-@router.post("/add")
+@router.post("/add", response_model=ApiResponse[HistoryAddResponse])
 async def add_history(
     data : HistoryAddRequest,
     user : User = Depends(get_current_user),
@@ -20,10 +21,10 @@ async def add_history(
     return success(message="添加历史成功", data=response_data)
 
 
-@router.delete("/delete/{history_id}")
+@router.delete("/delete/{history_id}", response_model=ApiResponse)
 async def remove_history(
     history_id: int,
-    user: User = Depends(get_current_user),
+    user : User = Depends(get_current_user),
     db: AsyncSession = Depends(get_database)
     ):
     result = await history.remove_history(db, user.id, history_id)
@@ -32,7 +33,7 @@ async def remove_history(
     return success(message="删除浏览记录成功", data=None)
 
 
-@router.get("/list")
+@router.get("/list", response_model=ApiResponse[HistoryListResponse])
 async def get_history_list(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100, alias="pageSize"),
@@ -40,8 +41,16 @@ async def get_history_list(
     db: AsyncSession = Depends(get_database)
     ):
     rows, total = await history.get_history_list(db, user.id, page, page_size)
+    # 显式列出字段，不再用 **news.__dict__（那会把 SQLAlchemy 的私有属性一起展开）
     history_list = [{
-        **news.__dict__,
+        "id": news.id,
+        "title": news.title,
+        "description": news.description,
+        "image": news.image,
+        "author": news.author,
+        "category_id": news.category_id,
+        "views": news.views,
+        "publish_time": news.publish_time,
         "view_time": view_time,
         "history_id": history_id
     } for news, view_time, history_id in rows]
@@ -54,7 +63,7 @@ async def get_history_list(
     return success(message="获取浏览历史成功", data=data)
 
 
-@router.delete("/clear")
+@router.delete("/clear", response_model=ApiResponse)
 async def clear_history_list(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_database)

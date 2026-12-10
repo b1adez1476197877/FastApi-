@@ -1,30 +1,18 @@
-from fastapi.responses import JSONResponse
-from fastapi.encoders import jsonable_encoder
+"""成功响应的统一构造。
 
+注意：这里返回的是普通 dict，不是 JSONResponse。
 
-
-
-
-
-
-"""
-    以后谁要返回一个success响应,都要调用success函数
-    传入message,data参数,其中message是可选参数,默认值为"success"
-    data是可选参数,默认值为None
-    data是任何一个类型,可能是FastAPI模型对象,ORM模型对象,字典等,也可以是None,空列表,空字典等
-    jsonable_encoder(data)可以将data转换为可序列化的JSON格式,再用JSONResponse以JSON形式返回给前端
-
+原因：FastAPI 的 response_model 只对"返回普通数据"的接口生效。
+一旦路由自己返回了 Response 对象，FastAPI 会跳过后处理——
+字段过滤、alias 转换、OpenAPI 文档生成全部失效。
 """
 
-def success(message:str = "success", data=None):
-    #得到的对象可能是FastAPI模型对象,ORM模型对象,字典等
-    content = {
-        "code": 200,
-        "msg": message,
-        "data": data
-    }
 
+def success(message: str = "ok", data=None) -> dict:
+    """构造统一成功响应。
 
-
-    #目标：把任何的FastAPI模型对象,pydantic,ORM对象 都要正常响应 -> code message data
-    return JSONResponse(content=jsonable_encoder(content))
+    参数：
+        message 给用户看的一句话
+        data    业务数据，可以是 pydantic 模型、ORM 对象、dict、list 或 None
+    """
+    return {"code": 200, "message": message, "data": data}
