@@ -1,16 +1,13 @@
 from typing import Any
 import json
 import redis.asyncio as redis
-REDIS_HOST = "localhost"
-REDIS_PORT = 6379
-REDIS_DB = 0
+from config.settings import settings
 
-
-#创建redis连接对象
+#创建redis连接对象（连接参数来自环境配置）
 redis_client = redis.Redis(
-    host=REDIS_HOST,
-    port=REDIS_PORT,
-    db=REDIS_DB,
+    host=settings.redis_host,
+    port=settings.redis_port,
+    db=settings.redis_db,
     decode_responses=True# 是否将字节数据解码为字符串
 
 )

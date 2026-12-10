@@ -5,9 +5,10 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette import status
 
-# 开发模式：返回详细错误信息
-# 生产模式：返回简化错误信息
-DEBUG_MODE = True  # 教学项目保持开启
+from config.settings import settings
+
+# 是否把详细错误信息（含 traceback）返回给客户端，由环境配置控制。
+# 生产环境必须是 False，否则源码路径、SQL 语句、连接信息会一起泄露给调用方。
 
 
 async def http_exception_handler(request: Request, exc: HTTPException):
@@ -51,7 +52,7 @@ async def integrity_error_handler(request: Request, exc: IntegrityError):
 
     # 开发模式下返回详细错误信息
     error_data = None
-    if DEBUG_MODE:
+    if settings.debug:
         error_data = {
             "error_type": "IntegrityError",
             "error_detail": error_msg,
@@ -74,7 +75,7 @@ async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
     """
     # 开发模式下返回详细错误信息
     error_data = None
-    if DEBUG_MODE:
+    if settings.debug:
         error_data = {
             "error_type": type(exc).__name__,
             "error_detail": str(exc),
@@ -99,7 +100,7 @@ async def general_exception_handler(request: Request, exc: Exception):
     """
     # 开发模式下返回详细错误信息
     error_data = None
-    if DEBUG_MODE:
+    if settings.debug:
         error_data = {
             "error_type": type(exc).__name__,
             "error_detail": str(exc),

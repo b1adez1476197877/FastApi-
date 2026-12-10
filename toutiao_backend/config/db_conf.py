@@ -1,16 +1,14 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
+from config.settings import settings
 
 
-#1.创建异步引擎
-ASYNC_DATABASE_URL = "mysql+aiomysql://root:root@localhost:3306/news_app?charset=utf8"
+#1.创建异步引擎（连接参数全部来自环境配置，代码里不再出现账号密码）
 async_engine = create_async_engine(
-    ASYNC_DATABASE_URL,
-    echo=True,#可选 输出SQL日志
-    pool_size = 10,# 连接池活跃的连接数
-    max_overflow=20#允许额外的连接数
-
-
+    settings.database_url,
+    echo=settings.sql_echo,#可选 输出SQL日志
+    pool_size=settings.db_pool_size,# 连接池活跃的连接数
+    max_overflow=settings.db_max_overflow#允许额外的连接数
 )
 
 #创建异步会话工厂

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 import uvicorn
 from routers import news,users
+from config.settings import settings
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 from utils.exception_handler import register_exception_handlers
@@ -46,4 +47,4 @@ app.include_router(history.router)
 
 #启动服务
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="127.0.0.1", port=8061, reload=True)
+    uvicorn.run("main:app", host=settings.app_host, port=settings.app_port, reload=settings.app_reload)
