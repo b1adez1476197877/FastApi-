@@ -1,5 +1,3 @@
-from turtle import update
-
 from sqlalchemy.ext.asyncio import AsyncSession
 from models.news import Category, News
 from sqlalchemy import select, func, update

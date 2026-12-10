@@ -101,5 +101,6 @@ async def update_password(password_data: UserPasswordUpdateRequest,
     ):
     res_change_pwd = await change_password(db,user,password_data.old_password,password_data.new_password)
     if not res_change_pwd:
-        raise HTTPException(status_code=500,detail="修改失败")
+        # 旧密码错误是"用户输入问题"，属于 4xx；500 会让用户以为服务器坏了。
+        raise HTTPException(status_code=400,detail="旧密码错误")
     return success(message="用户密码更新成功")

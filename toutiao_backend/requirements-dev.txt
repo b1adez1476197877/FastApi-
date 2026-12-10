@@ -1,0 +1,9 @@
+# 开发/测试用依赖（线上不需要这些）
+# 安装方式：pip install -r requirements-dev.txt
+#
+# 第一行表示"先把运行时依赖也装上"，避免维护两份重复清单
+-r requirements.txt
+
+pytest==8.4.2
+pytest-asyncio==1.2.0
+httpx==0.28.1

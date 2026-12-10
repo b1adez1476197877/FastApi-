@@ -73,7 +73,10 @@ async def update_user(db: AsyncSession, user_data: UserUpdateRequest, username: 
 #更新用户密码：验证旧密码是否正确 -> 更新密码 -> 返回更新后的用户信息
 async def change_password(db: AsyncSession, user: User, old_password: str, new_password: str):
     if not verify_password(old_password,user.password):
-        raise False
+        # 不能用 raise：raise 后面必须跟异常对象，raise False 会抛 TypeError，
+        # 再被兜底处理器包装成 500「服务器内部错误」，用户永远看不到"旧密码错误"。
+        # "密码不对"是业务结果，不是程序故障，用返回值表达。
+        return False
     user.password = hash_password(new_password)
     #更新：由sqlalchemy真正接管user对象，确保可以commit
     #规避session过期/关闭导致的不能提交的问题

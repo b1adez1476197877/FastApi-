@@ -1,4 +1,3 @@
-from turtle import update
 import time
 from fastapi.encoders import jsonable_encoder
 from cache.news_cache import get_cached_categories, set_cache_categories, get_cached_news_list, set_cache_news_list

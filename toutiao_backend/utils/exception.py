@@ -32,8 +32,18 @@ async def integrity_error_handler(request: Request, exc: IntegrityError):
     error_msg = str(exc.orig)
 
     # 判断具体的约束错误类型
-    if "username_UNIQUE" in error_msg or "Duplicate entry" in error_msg:
-        detail = "用户名已存在"
+    # 唯一键名 -> 给用户看的提示语。
+    # 键名取自数据库 information_schema.statistics 的真实值，不要凭印象猜。
+    unique_messages = {
+        "user.username_unique": "用户名已存在",
+        "user.phone_unique": "手机号已被注册",
+        "user_token.token_unique": "登录凭证冲突，请重新登录",
+        "favorite.user_news_unique": "已经收藏过这条新闻",
+    }
+    lowered = error_msg.lower()
+    matched = next((msg for key, msg in unique_messages.items() if key in lowered), None)
+    if matched:
+        detail = matched
     elif "FOREIGN KEY" in error_msg:
         detail = "关联数据不存在"
     else:
